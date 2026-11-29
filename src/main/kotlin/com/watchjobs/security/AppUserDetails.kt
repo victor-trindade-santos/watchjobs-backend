@@ -12,7 +12,7 @@ class AppUserDetails(
     
         override fun getUsername(): String = user.email
 
-        override fun getPassword(): String = user.password
+        override fun getPassword(): String = user.password ?: ""
 
         override fun getAuthorities(): Collection<GrantedAuthority> = emptyList()
 }

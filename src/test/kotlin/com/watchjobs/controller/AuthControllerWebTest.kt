@@ -9,6 +9,7 @@ import com.watchjobs.security.AppUserDetails
 import com.watchjobs.security.AppUserDetailsService
 import com.watchjobs.security.JwtUtil
 import com.watchjobs.service.AuthService
+import com.watchjobs.service.GoogleAuthService
 import com.watchjobs.service.PasswordResetService
 import org.junit.jupiter.api.Test
 import org.mockito.BDDMockito.given
@@ -39,6 +40,9 @@ class AuthControllerWebTest {
 
     @MockitoBean
     lateinit var passwordResetService: PasswordResetService
+
+    @MockitoBean
+    lateinit var googleAuthService: GoogleAuthService
 
     @MockitoBean
     lateinit var appUserDetailsService: AppUserDetailsService
@@ -95,7 +99,7 @@ class AuthControllerWebTest {
             confirmPassword = "senha1234"
         )
         given(authService.signup(request)).willReturn(
-            UserResponse(1, "Ana", "Silva", "ana@teste.com", LocalDate.of(1995, 5, 10))
+            UserResponse(1, "Ana", "Silva", "ana@teste.com", LocalDate.of(1995, 5, 10), true)
         )
 
         mockMvc.post("/signup") {
@@ -124,7 +128,7 @@ class AuthControllerWebTest {
             birthDate = LocalDate.of(1995, 5, 10), email = "ana@teste.com", password = "hash")
         given(appUserDetailsService.loadUserByUsername("ana@teste.com")).willReturn(AppUserDetails(user))
         given(authService.currentUser(user)).willReturn(
-            UserResponse(1, "Ana", "Silva", "ana@teste.com", LocalDate.of(1995, 5, 10))
+            UserResponse(1, "Ana", "Silva", "ana@teste.com", LocalDate.of(1995, 5, 10), true)
         )
 
         mockMvc.get("/me") {

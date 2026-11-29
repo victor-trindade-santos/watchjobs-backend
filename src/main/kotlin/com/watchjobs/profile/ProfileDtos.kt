@@ -48,7 +48,7 @@ data class PersonalResponse(
     val firstName: String,
     val lastName: String,
     val email: String,
-    val birthDate: LocalDate,
+    val birthDate: LocalDate?,
     val profileImageUrl: String?,
     val location: LocationResponse?,
     val objective: String? = null,

@@ -27,6 +27,7 @@ class UserMapper {
             firstName = entity.firstName,
             lastName = entity.lastName,
             birthDate = entity.birthDate,
-            email = entity.email
+            email = entity.email,
+            hasPassword = entity.password != null
         )
 }

@@ -89,7 +89,7 @@ class SecurityConfig(
             .authorizeHttpRequests {
                 it.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 it.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                it.requestMatchers(HttpMethod.POST, "/signin", "/signup", "/auth/refresh").permitAll()
+                it.requestMatchers(HttpMethod.POST, "/signin", "/signup", "/auth/refresh", "/auth/google").permitAll()
                 it.requestMatchers(HttpMethod.POST, "/password/forgot", "/password/reset").permitAll()
                 // Lotes de parceiro: autenticados pela chave do parceiro (X-Partner-Key), validada no serviço.
                 it.requestMatchers(HttpMethod.POST, "/partner-feed/*/batches").permitAll()

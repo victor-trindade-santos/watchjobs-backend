@@ -2,6 +2,7 @@ package com.watchjobs.controller
 
 import com.watchjobs.dto.request.DeleteAccountRequest
 import com.watchjobs.dto.request.ForgotPasswordRequest
+import com.watchjobs.dto.request.GoogleAuthRequest
 import com.watchjobs.dto.request.LogoutRequest
 import com.watchjobs.dto.request.RefreshRequest
 import com.watchjobs.dto.request.ResetPasswordRequest
@@ -11,6 +12,7 @@ import com.watchjobs.dto.response.AuthResponse
 import com.watchjobs.dto.response.UserResponse
 import com.watchjobs.security.AppUserDetails
 import com.watchjobs.service.AuthService
+import com.watchjobs.service.GoogleAuthService
 import com.watchjobs.service.PasswordResetService
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
@@ -25,6 +27,7 @@ import org.springframework.web.bind.annotation.RestController
 @RestController
 class AuthController(
     private val authService: AuthService,
+    private val googleAuthService: GoogleAuthService,
     private val passwordResetService: PasswordResetService
 ) {
     @PostMapping("/signup")
@@ -33,6 +36,12 @@ class AuthController(
     
     @PostMapping("/signin")
     fun signin(@Valid @RequestBody  request: SigninRequest): AuthResponse = authService.signin(request)
+
+    @PostMapping("/auth/google")
+    fun google(@Valid @RequestBody request: GoogleAuthRequest): ResponseEntity<AuthResponse> {
+        val result = googleAuthService.signIn(request.idToken)
+        return ResponseEntity.status(if (result.created) HttpStatus.CREATED else HttpStatus.OK).body(result.response)
+    }
 
     @PostMapping("/auth/refresh")
     fun refresh(@Valid @RequestBody request: RefreshRequest): AuthResponse =
@@ -72,7 +81,7 @@ class AuthController(
         authentication: Authentication
     ): ResponseEntity<Void> {
         val principal = authentication.principal as AppUserDetails
-        authService.deleteAccount(principal.user, request.password)
+        authService.deleteAccount(principal.user, request)
         return ResponseEntity.noContent().build()
     }
 }   

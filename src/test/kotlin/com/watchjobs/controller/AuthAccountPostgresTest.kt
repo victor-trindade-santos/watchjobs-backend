@@ -97,6 +97,22 @@ class AuthAccountPostgresTest : AuthSessionPostgresTestSupport() {
     }
 
     @Test
+    fun `delete account of a password account without the password is a validation error`() {
+        val login = signupAndLogin()
+        mockMvc.delete("/me") {
+            header("Authorization", "Bearer ${login.token}")
+            contentType = MediaType.APPLICATION_JSON
+            content = "{}"
+        }.andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("VALIDATION_ERROR") }
+        }
+        mockMvc.get("/me") {
+            header("Authorization", "Bearer ${login.token}")
+        }.andExpect { status { isOk() } }
+    }
+
+    @Test
     fun `delete account removes every row owned by the user`() {
         val login = signupAndLogin()
         val usersId = login.user.id
@@ -312,6 +328,10 @@ class AuthAccountPostgresTest : AuthSessionPostgresTestSupport() {
             values (?, repeat('a', 64), '{}'::jsonb, 0, 0)
             """.trimIndent(),
             usersId
+        )
+        jdbc.update(
+            "insert into core.user_identity (users_id, provider, provider_subject) values (?, 'GOOGLE', ?)",
+            usersId, "google-sub-$suffix"
         )
         forgot(jdbc.queryForObject("select email from core.users where users_id = ?", String::class.java, usersId)!!)
     }

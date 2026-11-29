@@ -8,7 +8,8 @@ data class UserResponse(
     val firstName: String,
     val lastName: String,
     val email: String,
-    val birthDate: LocalDate,
+    val birthDate: LocalDate?,
+    val hasPassword: Boolean,
 )
 
 data class AuthResponse(
@@ -16,6 +17,7 @@ data class AuthResponse(
     val refreshToken: String,
     val tokenType: String = "Bearer",
     val expiresAt: OffsetDateTime,
-    val user: UserResponse
+    val user: UserResponse,
+    val newUser: Boolean = false
 )
 

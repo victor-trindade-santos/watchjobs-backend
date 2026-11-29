@@ -85,9 +85,19 @@ data class ResetPasswordRequest(
     val confirmPassword: String
 )
 
+// Conta com senha confirma com "password"; conta criada só pelo Google (sem senha) confirma com "email".
 data class DeleteAccountRequest(
-    @field:NotBlank(message = "Senha é obrigatória")
-    val password: String
+    @field:Size(max = 255, message = "Senha deve ter no máximo 255 caracteres")
+    val password: String? = null,
+
+    @field:Size(max = 254, message = "E-mail deve ter no máximo 254 caracteres")
+    val email: String? = null
+)
+
+data class GoogleAuthRequest(
+    @field:NotBlank(message = "Token do Google é obrigatório")
+    @field:Size(max = 4096, message = "Token do Google deve ter no máximo 4096 caracteres")
+    val idToken: String
 )
 
 

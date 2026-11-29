@@ -24,14 +24,14 @@ class User(
     @field:Column(name = "last_name", length = 80, nullable = false)
     var lastName: String = "",
 
-    @field:Column(name = "birth_date", nullable = false)
-    var birthDate: LocalDate = LocalDate.now(),
+    @field:Column(name = "birth_date", nullable = true)
+    var birthDate: LocalDate? = null,
 
     @field:Column(name = "email", length = 254, nullable = false)
     var email: String = "",
 
-    @field:Column(name = "password", length = 255, nullable = false)
-    var password: String = "",
+    @field:Column(name = "password", length = 255, nullable = true)
+    var password: String? = null,
 
     @field:Column(name = "last_login_at", columnDefinition = "timestamptz")
     var lastLoginAt: OffsetDateTime? = null,

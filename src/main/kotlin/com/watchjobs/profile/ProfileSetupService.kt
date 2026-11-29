@@ -20,14 +20,16 @@ data class SetupRequirements(
     val summary: Boolean,
     val experiences: Int,
     val skills: Int,
-    val preferencesConfirmed: Boolean
+    val preferencesConfirmed: Boolean,
+    val birthDate: Boolean = true
 ) {
     val met: Boolean
-        get() = summary && experiences >= MIN_EXPERIENCES && skills >= MIN_SKILLS && preferencesConfirmed
+        get() = summary && birthDate && experiences >= MIN_EXPERIENCES && skills >= MIN_SKILLS && preferencesConfirmed
 
     val missing: List<String>
         get() = buildList {
             if (!summary) add("Escrever o resumo profissional")
+            if (!birthDate) add("Informar a data de nascimento")
             if (experiences < MIN_EXPERIENCES) add("Cadastrar ou importar pelo menos uma experiência")
             if (skills < MIN_SKILLS) add("Adicionar pelo menos $MIN_SKILLS skills (faltam ${MIN_SKILLS - skills})")
             if (!preferencesConfirmed) add("Salvar as preferências de vagas")
@@ -61,12 +63,16 @@ class ProfileSetupService(
     private val preferences: PreferenceService
 ) {
     @Transactional(readOnly = true)
-    fun requirements(userId: Int): SetupRequirements = SetupRequirements(
-        summary = !repository.personal(userId).objective.isNullOrBlank(),
-        experiences = repository.experiences(userId).size,
-        skills = repository.skills(userId).size,
-        preferencesConfirmed = preferences.find(userId)?.confirmed == true
-    )
+    fun requirements(userId: Int): SetupRequirements {
+        val personal = repository.personal(userId)
+        return SetupRequirements(
+            summary = !personal.objective.isNullOrBlank(),
+            experiences = repository.experiences(userId).size,
+            skills = repository.skills(userId).size,
+            preferencesConfirmed = preferences.find(userId)?.confirmed == true,
+            birthDate = personal.birthDate != null
+        )
+    }
 
     @Transactional(readOnly = true)
     fun status(userId: Int): ProfileSetupResponse {

@@ -45,6 +45,10 @@ class GlobalExceptionHandler {
     fun handleBadCredentials(ex: BadCredentialsException) =
         ErrorResponse("INVALID_CREDENTIALS", ex.message ?: "Credenciais inválidas", null)
 
+    @ExceptionHandler(AuthFlowException::class)
+    fun handleAuthFlow(ex: AuthFlowException): ResponseEntity<ErrorResponse> =
+        ResponseEntity.status(ex.status).body(ErrorResponse(ex.code, ex.message ?: "Falha de autenticação", ex.details))
+
     @ExceptionHandler(NotFoundException::class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     fun handleNotFound(ex: NotFoundException) =
