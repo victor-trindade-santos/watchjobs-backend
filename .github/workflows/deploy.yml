@@ -1,10 +1,10 @@
 name: Deploy
 
-# A cada push na main: testa, recria o branch de restauração do Neon, migra, publica a imagem no GHCR,
+# A cada push na master: testa, recria o branch de restauração do Neon, migra, publica a imagem no GHCR,
 # atualiza o Azure Container Apps e confere /health.
 on:
   push:
-    branches: [main]
+    branches: [master]
   workflow_dispatch:
 
 concurrency:
