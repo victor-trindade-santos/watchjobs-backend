@@ -61,6 +61,9 @@ class GoogleAuthService(
         if (existing != null) {
             val usersId = requireNotNull(existing.id)
             if (identities.existsByUserIdAndProvider(usersId, UserIdentity.GOOGLE)) {
+                // Outra requisição do mesmo sub pode ter criado a conta entre a busca da identidade e a do e-mail.
+                val racedIn = identities.findByProviderAndProviderSubject(UserIdentity.GOOGLE, identity.sub)
+                if (racedIn != null && racedIn.userId == usersId) return login(existing, now, created = false)
                 throw AuthFlowException(
                     "GOOGLE_IDENTITY_CONFLICT",
                     "Este e-mail já está vinculado a outra conta Google",
