@@ -90,6 +90,15 @@ Authorization: Bearer {{token}}
 GET {{baseUrl}}/application-stages
 Authorization: Bearer {{token}}
 
+### 9b. Login com Google (200/201; 401 com token inválido; 503 sem GOOGLE_CLIENT_IDS)
+# O idToken real vem do Google Identity Services no navegador (credential); este valor é só ilustrativo.
+POST {{baseUrl}}/auth/google
+Content-Type: application/json
+
+{
+  "idToken": "<credential do Google>"
+}
+
 ### ---------------- SavedJob ----------------
 
 ### 10. Criar vaga (201)

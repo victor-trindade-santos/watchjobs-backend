@@ -12,7 +12,18 @@ Hospedagem: **Azure Container Apps** (Azure for Students, região `brazilsouth`)
 `JWT_SECRET`, `NEON_API_KEY`, `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, `JOOBLE_API_KEY`, `MAIL_USERNAME`, `MAIL_PASSWORD`,
 `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`.
 
-**Variables do repositório:** `NEON_PROJECT_ID`, `APP_CORS_ALLOWED_ORIGINS`, `PUBLIC_BASE_URL`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_FROM`.
+**Variables do repositório:** `NEON_PROJECT_ID`, `APP_CORS_ALLOWED_ORIGINS`, `PUBLIC_BASE_URL`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_FROM`, `GOOGLE_CLIENT_IDS`.
+
+**Login com Google (`POST /auth/google`):** a API valida o ID token no servidor e só aceita tokens cujo `aud` esteja em
+`GOOGLE_CLIENT_IDS` (Variable do repositório, um ou mais Client IDs separados por vírgula; não é segredo). Vazio = recurso
+desligado: o endpoint responde **503** e o resto da API segue normal. Para criar o Client ID: Google Cloud Console →
+APIs e serviços → Tela de consentimento OAuth (escopos `openid`, `email`, `profile`; publicar em produção para sair do
+modo de teste) → Credenciais → ID do cliente OAuth, tipo "Aplicativo da Web", com as origens JavaScript autorizadas do
+site (`http://localhost:5173` e o domínio de produção; sem barra final). O mesmo Client ID vai no frontend
+(`VITE_GOOGLE_CLIENT_ID`). Para trocar ou rotacionar, atualize a Variable e rode o deploy (cria revisão nova); mantenha
+o ID antigo na lista até o frontend novo estar no ar. Sintoma de 503 em produção: `GOOGLE_CLIENT_IDS` vazia, ou falha
+ao buscar as chaves públicas do Google (veja `az containerapp logs show`). A V21 só relaxa `password`/`birth_date` e
+cria `core.user_identity`; é aditiva e roda no passo de migração do deploy.
 
 **Segredos do Container App (`az containerapp secret set`, lidos pela API):** `db-url` (pooled, com
 `sslmode=require&prepareThreshold=0`), `db-username` (`watchjobs_app`), `db-password`, `jwt-secret`,

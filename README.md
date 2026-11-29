@@ -98,12 +98,13 @@ Código em `src/main/kotlin/com/watchjobs/`:
 |---|---|---|---|
 | POST | `/signup` | Pública | 201 / 400 / 409 |
 | POST | `/signin` | Pública | 200 com `{ token, refreshToken, tokenType, expiresAt, user }` / 401 |
+| POST | `/auth/google` | Pública | 201 (conta nova) ou 200 com `{ token, refreshToken, tokenType, expiresAt, user, newUser }` / 400 / 401 `INVALID_GOOGLE_TOKEN` / 403 `GOOGLE_EMAIL_NOT_VERIFIED` / 409 `GOOGLE_IDENTITY_CONFLICT` / 503 |
 | POST | `/auth/refresh` | Pública | 200 com novo par de tokens / 400 / 401 |
 | POST | `/auth/logout` | Token | 204 / 400 / 401 |
 | POST | `/password/forgot` | Pública | 202, mesmo se o e-mail não existir |
 | POST | `/password/reset` | Pública | 204 / 400 |
 | GET | `/me` | Token | 200 |
-| DELETE | `/me` | Token + senha no corpo | 204 / 401 |
+| DELETE | `/me` | Token + senha (ou o próprio e-mail, se a conta não tem senha) no corpo | 204 / 400 / 401 |
 | GET | `/saved-jobs?q=` | Token | 200 (com `q`, busca por cargo ou empresa) |
 | GET, PUT, DELETE | `/saved-jobs/{id}` | Token | 200 / 200 / 204, ou 404 |
 | POST | `/saved-jobs` | Token | 201 / 400 |
@@ -119,7 +120,9 @@ Código em `src/main/kotlin/com/watchjobs/`:
 
 Rotas protegidas exigem o cabeçalho `Authorization: Bearer <token>`. O access token vale 15 minutos e o refresh vale 30 dias. A renovação revoga o refresh antigo e entrega um substituto da mesma família. Se um refresh já usado voltar (sinal de que a cadeia foi copiada), a família inteira é revogada e o pedido responde 401: quem tinha a sessão precisa entrar de novo. Datas de sessão e de vaga salva saem em UTC com offset (ex.: `2026-05-01T12:00:00Z`). O logout revoga apenas o refresh informado, pertencente ao usuário autenticado; o access já emitido continua válido até expirar, salvo se a senha for redefinida.
 
-`POST /password/forgot` responde sempre **202**. Se a conta existir e ainda houver cota (3 códigos por e-mail por hora), o código de 6 dígitos chega por e-mail e vale 15 minutos. `POST /password/reset` troca a senha, grava `password_changed_at` e revoga todos os refresh tokens; access tokens emitidos antes da troca passam a receber 401. `DELETE /me` exige `{ "password": "..." }` e apaga o usuário com as linhas que dependem dele.
+`POST /password/forgot` responde sempre **202**. Se a conta existir e ainda houver cota (3 códigos por e-mail por hora), o código de 6 dígitos chega por e-mail e vale 15 minutos. `POST /password/reset` troca a senha, grava `password_changed_at` e revoga todos os refresh tokens; access tokens emitidos antes da troca passam a receber 401. `DELETE /me` exige `{ "password": "..." }` e apaga o usuário com as linhas que dependem dele; conta criada só pelo Google (`user.hasPassword = false`) confirma com `{ "email": "..." }`.
+
+**Login com Google.** `POST /auth/google` recebe `{ "idToken": "..." }` (credencial do Google Identity Services), valida assinatura, `aud`, `iss` e `exp` no servidor e exige e-mail verificado. Identidade já conhecida: login (200). E-mail já cadastrado: a identidade é vinculada à conta existente, que mantém a senha (200). E-mail novo: cria a conta sem senha e sem data de nascimento, com e-mail verificado (201, `newUser: true`); a data de nascimento passa a ser pedida no assistente de perfil. `/signin` de uma conta sem senha responde 401 `ACCOUNT_USES_GOOGLE`. `UserResponse` ganha `hasPassword` e `birthDate` pode ser nulo. Configuração: `GOOGLE_CLIENT_IDS` (Client IDs aceitos no `aud`, separados por vírgula); vazia, o endpoint responde 503. Tabela `core.user_identity` (migration V21).
 
 A documentação interativa fica em **http://localhost:8081/swagger-ui.html** (spec em `/v3/api-docs`). No botão **Authorize**, cole só o access token. O Mailpit (caixa local) fica em **http://localhost:8025**; o SMTP é `localhost:1025`.
 

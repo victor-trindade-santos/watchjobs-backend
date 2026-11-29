@@ -113,6 +113,7 @@ jobs:
           MAIL_HOST: ${{ vars.MAIL_HOST }}
           MAIL_PORT: ${{ vars.MAIL_PORT }}
           MAIL_FROM: ${{ vars.MAIL_FROM }}
+          GOOGLE_CLIENT_IDS: ${{ vars.GOOGLE_CLIENT_IDS }}
           GITHUB_REPO: ${{ github.repository }}
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
         run: |
@@ -133,6 +134,7 @@ jobs:
               "MAIL_HOST=$MAIL_HOST" \
               "MAIL_PORT=$MAIL_PORT" \
               "MAIL_FROM=$MAIL_FROM" \
+              "GOOGLE_CLIENT_IDS=$GOOGLE_CLIENT_IDS" \
               "DB_URL=secretref:db-url" \
               "DB_USERNAME=secretref:db-username" \
               "DB_PASSWORD=secretref:db-password" \
