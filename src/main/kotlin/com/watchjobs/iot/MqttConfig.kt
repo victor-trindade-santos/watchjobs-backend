@@ -16,8 +16,7 @@ import java.util.UUID
 @ConditionalOnProperty(name = ["app.mqtt.enabled"], havingValue = "true")
 class MqttConfig(
     @Value("\${app.mqtt.broker-url}") private val brokerUrl: String,
-    @Value("\${app.mqtt.topic-sensor}") private val topicSensor: String,
-    @Value("\${app.mqtt.topic-botao}") private val topicBotao: String
+    @Value("\${app.mqtt.topic-sensor}") private val topicSensor: String
 ) {
 
     @Bean
@@ -33,11 +32,11 @@ class MqttConfig(
         return DefaultMqttPahoClientFactory().apply { connectionOptions = options }
     }
 
-    // Assina os tópicos e joga cada mensagem recebida no canal mqttInputChannel.
+    // Assina o tópico da caixa e joga cada mensagem recebida no canal mqttInputChannel.
     @Bean
     fun mqttInbound(factory: DefaultMqttPahoClientFactory): MqttPahoMessageDrivenChannelAdapter =
         MqttPahoMessageDrivenChannelAdapter(
-            "watchjobs-backend-" + UUID.randomUUID(), factory, topicSensor, topicBotao
+            "watchjobs-backend-" + UUID.randomUUID(),             factory, topicSensor
         ).apply {
             setCompletionTimeout(5000)
             setQos(1)
@@ -45,6 +44,5 @@ class MqttConfig(
         }
 
     @Bean
-    fun mqttListener(service: SensorReadingService) = MqttListener(service, topicSensor, topicBotao)
-
+    fun mqttListener(service: BoxReadingService) = MqttListener(service)
 }

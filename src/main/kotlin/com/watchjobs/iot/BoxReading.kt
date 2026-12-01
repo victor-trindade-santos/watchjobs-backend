@@ -9,23 +9,23 @@ import jakarta.persistence.Table
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 
-// Uma leitura publicada pelo ESP32 em watchjobs/fatec/sensor.
+// Uma leitura da caixa de candidaturas (HC-SR04) publicada pelo ESP32 em watchjobs/fatec/caixa.
 @Entity
-@Table(name = "sensor_reading", schema = "core")
-class SensorReading(
+@Table(name = "box_reading", schema = "core")
+class BoxReading(
     @field:Id
     @field:GeneratedValue(strategy = GenerationType.IDENTITY)
-    @field:Column(name = "sensor_reading_id")
+    @field:Column(name = "box_reading_id")
     var id: Long? = null,
 
-    @field:Column(name = "device", length = 100, nullable = false)
+    @field:Column(name = "device", length = 40, nullable = false)
     var dispositivo: String = "",
 
-    @field:Column(name = "temperature", nullable = false, columnDefinition = "numeric(5,2)")
-    var temperatura: Double = 0.0,
+    @field:Column(name = "distance_cm", nullable = false, columnDefinition = "numeric(6,1)")
+    var distanciaCm: Double = 0.0,
 
-    @field:Column(name = "humidity", nullable = false, columnDefinition = "numeric(5,2)")
-    var umidade: Double = 0.0,
+    @field:Column(name = "fill_pct", nullable = false, columnDefinition = "numeric(4,1)")
+    var preenchimentoPct: Double = 0.0,
 
     @field:Column(name = "received_at", nullable = false, columnDefinition = "timestamptz")
     var recebidoEm: OffsetDateTime = OffsetDateTime.now(ZoneOffset.UTC)

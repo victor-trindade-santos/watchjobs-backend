@@ -6,23 +6,23 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import java.time.OffsetDateTime
 
-data class SensorReadingResponse(
+data class BoxReadingResponse(
     val id: Long?,
     val dispositivo: String,
-    val temperatura: Double,
-    val umidade: Double,
+    val distanciaCm: Double,
+    val preenchimentoPct: Double,
     val recebidoEm: OffsetDateTime
 )
 
 // Protegido pelo JWT (anyRequest().authenticated() no SecurityConfig).
 @RestController
-class SensorReadingController(private val service: SensorReadingService) {
+class BoxReadingController(private val service: BoxReadingService) {
 
     @GetMapping("/iot/readings")
-    fun listar(@RequestParam(defaultValue = "20") limit: Int): ResponseEntity<List<SensorReadingResponse>> =
+    fun listar(@RequestParam(defaultValue = "20") limit: Int): ResponseEntity<List<BoxReadingResponse>> =
         ResponseEntity.ok(
             service.listarRecentes(limit).map {
-                SensorReadingResponse(it.id, it.dispositivo, it.temperatura, it.umidade, it.recebidoEm)
+                BoxReadingResponse(it.id, it.dispositivo, it.distanciaCm, it.preenchimentoPct, it.recebidoEm)
             }
         )
 }
