@@ -6,6 +6,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.integration.channel.DirectChannel
+import org.springframework.integration.config.EnableIntegration
 import org.springframework.integration.mqtt.core.DefaultMqttPahoClientFactory
 import org.springframework.integration.mqtt.inbound.MqttPahoMessageDrivenChannelAdapter
 import org.springframework.messaging.MessageChannel
@@ -13,6 +14,7 @@ import java.util.UUID
 
 // Só liga com MQTT_ENABLED=true; por padrão (false) nenhuma conexão com o broker é aberta.
 @Configuration
+@EnableIntegration
 @ConditionalOnProperty(name = ["app.mqtt.enabled"], havingValue = "true")
 class MqttConfig(
     @Value("\${app.mqtt.broker-url}") private val brokerUrl: String,
@@ -36,7 +38,7 @@ class MqttConfig(
     @Bean
     fun mqttInbound(factory: DefaultMqttPahoClientFactory): MqttPahoMessageDrivenChannelAdapter =
         MqttPahoMessageDrivenChannelAdapter(
-            "watchjobs-backend-" + UUID.randomUUID(),             factory, topicSensor
+            "watchjobs-backend-" + UUID.randomUUID(), factory, topicSensor
         ).apply {
             setCompletionTimeout(5000)
             setQos(1)
