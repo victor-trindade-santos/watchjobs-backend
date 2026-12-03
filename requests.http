@@ -575,3 +575,7 @@ Authorization: Bearer {{tokenBruno}}
 ### 59. A vaga salva aparece na lista (200)
 GET {{baseUrl}}/saved-jobs
 Authorization: Bearer {{tokenBruno}}
+
+### 60. Leituras recentes da caixa de candidaturas (200). limit de 1 a 100
+GET {{baseUrl}}/iot/readings?limit=20
+Authorization: Bearer {{tokenBruno}}
