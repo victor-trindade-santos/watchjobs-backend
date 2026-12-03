@@ -76,6 +76,9 @@ class SavedJob(
     @field:Column(name = "notes", length = 4000)
     var notes: String? = null,
 
+    @field:Column(name = "favorite", nullable = false)
+    var favorite: Boolean = false,
+
     @field:Column(name = "saved_at", nullable = false, columnDefinition = "timestamptz")
     var savedAt: OffsetDateTime = OffsetDateTime.now(ZoneOffset.UTC),
 

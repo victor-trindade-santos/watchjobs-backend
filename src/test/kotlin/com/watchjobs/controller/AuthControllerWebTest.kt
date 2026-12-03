@@ -1,7 +1,9 @@
 package com.watchjobs.controller
 
 import com.watchjobs.config.SecurityConfig
+import com.watchjobs.dto.request.SigninRequest
 import com.watchjobs.dto.request.SignupRequest
+import com.watchjobs.dto.response.AuthResponse
 import com.watchjobs.dto.response.UserResponse
 import com.watchjobs.entity.User
 import com.watchjobs.exception.GlobalExceptionHandler
@@ -12,8 +14,11 @@ import com.watchjobs.service.AuthService
 import com.watchjobs.service.GoogleAuthService
 import com.watchjobs.service.PasswordResetService
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import org.mockito.BDDMockito.given
 import org.mockito.Mockito.verifyNoInteractions
+import org.springframework.security.authentication.BadCredentialsException
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
 import org.springframework.context.annotation.Import
@@ -23,7 +28,7 @@ import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.post
 import java.time.LocalDate
-
+import java.time.OffsetDateTime
 // Sobe só a camada web (controller + segurança + handler), sem banco.
 @WebMvcTest(AuthController::class)
 @Import(SecurityConfig::class, GlobalExceptionHandler::class, JwtUtil::class)
@@ -112,6 +117,106 @@ class AuthControllerWebTest {
             status { isCreated() }
             jsonPath("$.email") { value("ana@teste.com") }
         }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["/register", "/signup"])
+    fun `cadastro responde 201 nos dois caminhos, sem token e sem autenticacao`(path: String) {
+        val request = SignupRequest(
+            firstName = "Teste",
+            lastName = "Frontend",
+            birthDate = LocalDate.of(2000, 1, 1),
+            email = "teste.frontend@example.com",
+            password = "Teste1234",
+            confirmPassword = "Teste1234"
+        )
+        given(authService.signup(request)).willReturn(
+            UserResponse(7, "Teste", "Frontend", "teste.frontend@example.com", LocalDate.of(2000, 1, 1), true)
+        )
+
+        mockMvc.post(path) {
+            contentType = MediaType.APPLICATION_JSON
+            content = """
+                {"firstName":"Teste","lastName":"Frontend","birthDate":"2000-01-01",
+                 "email":"teste.frontend@example.com","password":"Teste1234","confirmPassword":"Teste1234"}
+            """.trimIndent()
+        }.andExpect {
+            status { isCreated() }
+            jsonPath("$.email") { value("teste.frontend@example.com") }
+            jsonPath("$.token") { doesNotExist() }
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["/register", "/signup"])
+    fun `cadastro com senha fraca responde 400 nos dois caminhos`(path: String) {
+        mockMvc.post(path) {
+            contentType = MediaType.APPLICATION_JSON
+            content = """
+                {"firstName":"Ana","lastName":"Silva","birthDate":"1995-05-10",
+                 "email":"ana@teste.com","password":"somenteletras","confirmPassword":"somenteletras"}
+            """.trimIndent()
+        }.andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("VALIDATION_ERROR") }
+            jsonPath("$.details.password") { exists() }
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["/login", "/signin"])
+    fun `login valido responde 200 com o token nos dois caminhos`(path: String) {
+        val user = UserResponse(7, "Teste", "Frontend", "teste.frontend@example.com", LocalDate.of(2000, 1, 1), true)
+        given(authService.signin(SigninRequest("teste.frontend@example.com", "Teste1234"))).willReturn(
+            AuthResponse(
+                token = "jwt-de-teste",
+                refreshToken = "refresh-de-teste",
+                expiresAt = OffsetDateTime.now().plusMinutes(15),
+                user = user
+            )
+        )
+
+        mockMvc.post(path) {
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"email":"teste.frontend@example.com","password":"Teste1234"}"""
+        }.andExpect {
+            status { isOk() }
+            jsonPath("$.token") { value("jwt-de-teste") }
+            jsonPath("$.tokenType") { value("Bearer") }
+            jsonPath("$.refreshToken") { value("refresh-de-teste") }
+            jsonPath("$.expiresAt") { exists() }
+            jsonPath("$.user.email") { value("teste.frontend@example.com") }
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["/login", "/signin"])
+    fun `login com senha errada responde 401 nos dois caminhos`(path: String) {
+        given(authService.signin(SigninRequest("ana@teste.com", "errada123")))
+            .willThrow(BadCredentialsException("E-mail ou senha inválidos"))
+
+        mockMvc.post(path) {
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"email":"ana@teste.com","password":"errada123"}"""
+        }.andExpect {
+            status { isUnauthorized() }
+            jsonPath("$.code") { value("INVALID_CREDENTIALS") }
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["/login", "/signin"])
+    fun `login com corpo invalido responde 400 nos dois caminhos`(path: String) {
+        mockMvc.post(path) {
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"email":"nao-e-email","password":""}"""
+        }.andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("VALIDATION_ERROR") }
+            jsonPath("$.details.email") { exists() }
+            jsonPath("$.details.password") { exists() }
+        }
+        verifyNoInteractions(authService)
     }
 
     @Test

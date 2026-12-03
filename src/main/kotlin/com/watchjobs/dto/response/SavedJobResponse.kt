@@ -23,6 +23,7 @@ data class SavedJobResponse(
     val salaryCurrency: String?,
     val status: SavedJobStatus,
     val notes: String?,
+    val favorite: Boolean = false,
     val savedAt: OffsetDateTime,
     val statusUpdatedAt: OffsetDateTime,
     // Conteúdo copiado da vaga ao salvar do corpus; só vem no GET /saved-jobs/{id}.

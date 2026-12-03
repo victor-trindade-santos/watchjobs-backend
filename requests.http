@@ -5,6 +5,49 @@
 
 @baseUrl = http://localhost:8081
 
+### 0a. Usuário de teste do frontend: cadastro em /register (201). Se já existir, responde 409.
+POST {{baseUrl}}/register
+Content-Type: application/json
+
+{
+  "firstName": "Teste",
+  "lastName": "Frontend",
+  "birthDate": "2000-01-01",
+  "email": "teste.frontend@example.com",
+  "password": "Teste1234",
+  "confirmPassword": "Teste1234"
+}
+
+### 0b. Usuário de teste do IoT: cadastro em /register (201)
+POST {{baseUrl}}/register
+Content-Type: application/json
+
+{
+  "firstName": "Teste",
+  "lastName": "IoT",
+  "birthDate": "2000-01-01",
+  "email": "teste.iot@example.com",
+  "password": "Teste1234",
+  "confirmPassword": "Teste1234"
+}
+
+### 0c. Login em /login (200 + token); /signin continua funcionando como alias
+# @name loginFrontend
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "email": "teste.frontend@example.com",
+  "password": "Teste1234"
+}
+
+###
+@tokenFrontend = {{loginFrontend.response.body.token}}
+
+### 0d. Rota protegida com o token do /login (200)
+GET {{baseUrl}}/saved-jobs
+Authorization: Bearer {{tokenFrontend}}
+
 ### 1. Cadastro (201)
 POST {{baseUrl}}/signup
 Content-Type: application/json

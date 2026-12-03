@@ -27,7 +27,7 @@ class OpenApiConfig {
                         .type(SecurityScheme.Type.HTTP)
                         .scheme("bearer")
                         .bearerFormat("JWT")
-                        .description("Access token retornado por /signin ou /auth/refresh")
+                        .description("Access token retornado por /login (ou /signin) ou /auth/refresh")
                 )
             )
             .addSecurityItem(SecurityRequirement().addList(schemeName))

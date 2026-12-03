@@ -28,6 +28,7 @@ class SavedJobMapper {
             salaryCurrency = request.salaryCurrency,
             status = request.status,
             notes = request.notes,
+            favorite = request.favorite ?: false,
             savedAt = now,
             statusUpdatedAt = now
         )
@@ -48,6 +49,7 @@ class SavedJobMapper {
         entity.salaryCurrency = request.salaryCurrency
         entity.status = request.status
         entity.notes = request.notes
+        request.favorite?.let { entity.favorite = it }
     }
 
     fun toResponse(entity: SavedJob): SavedJobResponse = SavedJobResponse(
@@ -66,6 +68,7 @@ class SavedJobMapper {
         salaryCurrency = entity.salaryCurrency,
         status = entity.status,
         notes = entity.notes,
+        favorite = entity.favorite,
         savedAt = entity.savedAt,
         statusUpdatedAt = entity.statusUpdatedAt
     )

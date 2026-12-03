@@ -134,7 +134,7 @@ Tarefa travada em `RUNNING` por um motor que caiu: `UPDATE discovery.ingestion_t
 
 ## Listener MQTT da caixa de candidaturas (IoT)
 
-Desligado por padrão e fora do `deploy.yml`: em produção nada assina o broker. Para uso local, defina `MQTT_ENABLED=true`, `MQTT_BROKER_URL` (ex.: `tcp://localhost:1883`) e `MQTT_TOPIC_SENSOR` e suba o Mosquitto. A conexão não usa usuário, senha nem TLS, e a sessão é limpa (`cleanSession`): leituras publicadas com o backend fora do ar são perdidas. As leituras ficam em `core.box_reading` (sem rotina de retenção; apague por `received_at` se crescer) e saem em `GET /iot/readings`. Se o endpoint responder 500 com permissão negada, confira se a V22 concedeu `SELECT, INSERT` e a sequence a `watchjobs_app`.
+Desligado por padrão e fora do `deploy.yml`: em produção nada assina o broker. Para uso local, defina `MQTT_ENABLED=true` (ou `IOT_ENABLED=true`, aceito como sinônimo), `MQTT_BROKER_URL` (ex.: `tcp://localhost:1883`) e `MQTT_TOPIC_SENSOR=watchjobs/fatec/caixa` e suba um broker na porta 1883: o usado na demonstração é o **Aedes** do repositório `watchjobs-iot` (`cd broker; npm install; node broker.js`); o Mosquitto também serve. A conexão não usa usuário, senha nem TLS, e a sessão é limpa (`cleanSession`): leituras publicadas com o backend fora do ar são perdidas. As leituras ficam em `core.box_reading` (sem rotina de retenção; apague por `received_at` se crescer) e saem em `GET /iot/readings`. Se o endpoint responder 500 com permissão negada, confira se a V22 concedeu `SELECT, INSERT` e a sequence a `watchjobs_app`.
 
 openssl rand -base64 32
 

@@ -14,6 +14,10 @@ import com.watchjobs.security.AppUserDetails
 import com.watchjobs.service.AuthService
 import com.watchjobs.service.GoogleAuthService
 import com.watchjobs.service.PasswordResetService
+import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.responses.ApiResponse
+import io.swagger.v3.oas.annotations.responses.ApiResponses
+import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -25,17 +29,38 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
+@Tag(name = "Autenticação", description = "Cadastro (/register), login (/login) com JWT, renovação, logout e conta")
 class AuthController(
     private val authService: AuthService,
     private val googleAuthService: GoogleAuthService,
     private val passwordResetService: PasswordResetService
 ) {
-    @PostMapping("/signup")
-    fun signup(@Valid @RequestBody request: SignupRequest): ResponseEntity<UserResponse> =
+    // /register e /signup são o mesmo cadastro; /login e /signin são o mesmo login (aliases).
+    @Operation(
+        summary = "Cadastra um usuário (alias: /signup)",
+        description = "Cria a conta com a senha em BCrypt e devolve o usuário, sem token. Faça o login em /login."
+    )
+    @ApiResponses(
+        ApiResponse(responseCode = "201", description = "Usuário criado"),
+        ApiResponse(responseCode = "400", description = "Dados inválidos (Bean Validation) ou senha e confirmação diferentes"),
+        ApiResponse(responseCode = "409", description = "E-mail já cadastrado")
+    )
+    @PostMapping("/register", "/signup")
+    fun register(@Valid @RequestBody request: SignupRequest): ResponseEntity<UserResponse> =
         ResponseEntity.status(HttpStatus.CREATED).body(authService.signup(request))
-    
-    @PostMapping("/signin")
-    fun signin(@Valid @RequestBody  request: SigninRequest): AuthResponse = authService.signin(request)
+
+    @Operation(
+        summary = "Autentica e gera o token JWT (alias: /signin)",
+        description = "Valida e-mail e senha pelo Spring Security (AuthenticationManager) e devolve " +
+            "{ token, tokenType, expiresAt, user, refreshToken }. Use o token em Authorization: Bearer."
+    )
+    @ApiResponses(
+        ApiResponse(responseCode = "200", description = "Autenticado"),
+        ApiResponse(responseCode = "400", description = "Dados inválidos"),
+        ApiResponse(responseCode = "401", description = "E-mail ou senha inválidos")
+    )
+    @PostMapping("/login", "/signin")
+    fun login(@Valid @RequestBody request: SigninRequest): AuthResponse = authService.signin(request)
 
     @PostMapping("/auth/google")
     fun google(@Valid @RequestBody request: GoogleAuthRequest): ResponseEntity<AuthResponse> {

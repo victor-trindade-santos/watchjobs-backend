@@ -31,7 +31,7 @@ class ProfileSetupGuardFilter(private val enforce: Boolean) : OncePerRequestFilt
 
     private companion object {
         val ALLOWED_PREFIXES = listOf(
-            "/me", "/auth", "/signin", "/signup", "/password", "/health",
+            "/me", "/auth", "/login", "/register", "/signin", "/signup", "/password", "/health",
             "/profile", "/catalog", "/notifications/unread-count", "/notifications/devices", "/notifications/unsubscribe",
             "/swagger-ui", "/swagger-ui.html", "/v3/api-docs", "/webjars", "/error"
         )

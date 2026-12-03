@@ -50,5 +50,8 @@ data class SavedJobRequest(
     val status: SavedJobStatus,
 
     @field:Size(max = 4000, message = "Notas devem ter no máximo 4000 caracteres")
-    val notes: String? = null
+    val notes: String? = null,
+
+    // Ausente no PUT mantém o valor atual; ausente no POST vira false.
+    val favorite: Boolean? = null
 )
