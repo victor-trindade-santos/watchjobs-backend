@@ -10,3 +10,13 @@ CREATE TABLE core.box_reading (
 );
 
 CREATE INDEX idx_box_reading_received_at ON core.box_reading (received_at DESC);
+
+-- Permissões do usuário da API (sem DDL). Só se o papel existir (no CI ele não existe).
+DO $grants$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'watchjobs_app') THEN
+        GRANT SELECT, INSERT ON core.box_reading TO watchjobs_app;
+        GRANT USAGE, SELECT ON SEQUENCE core.box_reading_box_reading_id_seq TO watchjobs_app;
+    END IF;
+END
+$grants$;
