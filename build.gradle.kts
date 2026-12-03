@@ -34,6 +34,8 @@ dependencies {
 	implementation("io.jsonwebtoken:jjwt-impl:0.13.0")
 	implementation("io.jsonwebtoken:jjwt-jackson:0.13.0")
 	implementation("com.google.api-client:google-api-client:2.9.2")
+	implementation("org.springframework.integration:spring-integration-mqtt")
+	implementation("org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.5")
 	implementation("org.jsoup:jsoup:1.21.2")
 	implementation("org.apache.pdfbox:pdfbox:3.0.8")
 	developmentOnly("org.springframework.boot:spring-boot-docker-compose")

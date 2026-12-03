@@ -132,6 +132,10 @@ SELECT ingestion_task_id, status, attempts, last_error FROM discovery.ingestion_
 Se o disparo falhou (token vencido), renove o `GITHUB_DISPATCH_TOKEN` e rode o motor na mão: a fila é atendida primeiro.
 Tarefa travada em `RUNNING` por um motor que caiu: `UPDATE discovery.ingestion_task SET status = 'PENDING' WHERE status = 'RUNNING' AND locked_until < now();`
 
+## Listener MQTT da caixa de candidaturas (IoT)
+
+Desligado por padrão e fora do `deploy.yml`: em produção nada assina o broker. Para uso local, defina `MQTT_ENABLED=true`, `MQTT_BROKER_URL` (ex.: `tcp://localhost:1883`) e `MQTT_TOPIC_SENSOR` e suba o Mosquitto. A conexão não usa usuário, senha nem TLS, e a sessão é limpa (`cleanSession`): leituras publicadas com o backend fora do ar são perdidas. As leituras ficam em `core.box_reading` (sem rotina de retenção; apague por `received_at` se crescer) e saem em `GET /iot/readings`. Se o endpoint responder 500 com permissão negada, confira se a V22 concedeu `SELECT, INSERT` e a sequence a `watchjobs_app`.
+
 openssl rand -base64 32
 
 
