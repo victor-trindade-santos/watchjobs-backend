@@ -186,7 +186,18 @@ Para o avaliador: a regra da atividade permite IA generativa apenas como apoio c
 
 **Swagger / OpenAPI:** com a API no ar, abra **http://localhost:8081/swagger-ui.html** (especificação em http://localhost:8081/v3/api-docs). Faça `POST /login` no próprio Swagger, copie o `token`, clique em **Authorize** e cole **só o token** (sem `Bearer`). No perfil `prod` o Swagger fica desligado.
 
-**Capturas de tela do Swagger (entregável do `backend.zip`): PENDENTE.** Salve em [`docs/swagger/`](docs/swagger/) imagens mostrando `/register`, `/login`, o CRUD de `/saved-jobs` e de `/applications` com as chamadas e respostas.
+**Capturas de tela do Swagger (entregável do `backend.zip`)**, em [`docs/swagger/`](docs/swagger/), feitas contra o backend rodando localmente:
+
+| Arquivo | Conteúdo |
+|---|---|
+| `01-visao-geral-endpoints.png` | Todos os endpoints documentados |
+| `02-post-login-200.png` | `POST /login` com o usuário de teste |
+| `03-authorize-jwt.png` | Autorização com o token JWT |
+| `04-post-saved-jobs-400-validacao.png` | Bean Validation (cargo vazio, 400) |
+| `05` a `07` | `POST` (201), `GET` (200) e `PUT` (200) de `/saved-jobs` |
+| `08` a `10` | `POST` (201), `GET` (200) e `PUT` (200) de `/applications` |
+| `11` e `12` | `DELETE` de `/applications/{id}` e de `/saved-jobs/{id}` (204) |
+| `13-get-iot-readings-200.png` | `GET /iot/readings` |
 
 `/login` e `/register` são os caminhos principais; `/signin` e `/signup` continuam funcionando como aliases idênticos.
 
